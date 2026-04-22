@@ -3,6 +3,7 @@ import sys
 
 API_URL = 'http://127.0.0.1:5000'
 
+# List inventory
 def list_inventory():
     try:
         resp = requests.get(f'{API_URL}/inventory')
@@ -15,6 +16,7 @@ def list_inventory():
     except Exception as e:
         print(f'Error fetching inventory: {e}')
 
+# Get item details
 def get_item(item_id=None):
     if item_id is None:
         item_id = input('Enter item ID: ')
@@ -28,6 +30,7 @@ def get_item(item_id=None):
     except Exception as e:
         print(f'Error fetching item: {e}')
 
+# Add new item
 def add_item(item_id=None, name=None, quantity=None, price=None, barcode=None):
     if item_id is None:
         item_id = input('Enter new item ID: ')
@@ -53,6 +56,7 @@ def add_item(item_id=None, name=None, quantity=None, price=None, barcode=None):
     except Exception as e:
         print(f'Error adding item: {e}')
 
+# Update price/stock
 def update_item(item_id=None, price=None, quantity=None):
     if item_id is None:
         item_id = input('Enter item ID to update: ')
@@ -86,6 +90,7 @@ def update_item(item_id=None, price=None, quantity=None):
     except Exception as e:
         print(f'Error updating item: {e}')
 
+# Delete item
 def delete_item(item_id=None):
     if item_id is None:
         item_id = input('Enter item ID to delete: ')
@@ -99,6 +104,7 @@ def delete_item(item_id=None):
     except Exception as e:
         print(f'Error deleting item: {e}')
 
+# Fetch product details from OpenFoodFacts
 def fetch_external(barcode=None, name=None):
     if barcode is None:
         barcode = input('Enter barcode (leave blank if unknown): ')
@@ -119,6 +125,7 @@ def fetch_external(barcode=None, name=None):
     except Exception as e:
         print(f'Error fetching from OpenFoodFacts: {e}')
 
+# Main CLI loop
 def main():
     actions = {
         '1': ('List inventory', list_inventory),
