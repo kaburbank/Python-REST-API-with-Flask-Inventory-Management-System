@@ -4,38 +4,90 @@ import sys
 API_URL = 'http://127.0.0.1:5000'
 
 def list_inventory():
-    resp = requests.get(f'{API_URL}/inventory')
-    print(resp.json())
+    try:
+        resp = requests.get(f'{API_URL}/inventory')
+        resp.raise_for_status()
+        items = resp.json()
+        if not items:
+            print('No inventory items found.')
+        for item in items:
+            print(item)
+    except Exception as e:
+        print(f'Error fetching inventory: {e}')
 
 def get_item():
     item_id = input('Enter item ID: ')
-    resp = requests.get(f'{API_URL}/inventory/{item_id}')
-    print(resp.json())
+    try:
+        resp = requests.get(f'{API_URL}/inventory/{item_id}')
+        if resp.status_code == 404:
+            print('Item not found.')
+        else:
+            resp.raise_for_status()
+            print(resp.json())
+    except Exception as e:
+        print(f'Error fetching item: {e}')
 
 def add_item():
     item_id = input('Enter new item ID: ')
     name = input('Enter item name: ')
-    quantity = int(input('Enter quantity: '))
-    data = {'id': item_id, 'name': name, 'quantity': quantity}
-    resp = requests.post(f'{API_URL}/inventory', json=data)
-    print(resp.json())
+    quantity = input('Enter quantity: ')
+    price = input('Enter price: ')
+    barcode = input('Enter barcode (optional): ')
+    try:
+        data = {'id': item_id, 'product_name': name, 'quantity': int(quantity) if quantity else 0}
+        if price:
+            data['price'] = float(price)
+        if barcode:
+            data['barcode'] = barcode
+        resp = requests.post(f'{API_URL}/inventory', json=data)
+        if resp.status_code == 201:
+            print('Item added:', resp.json())
+        else:
+            print('Error:', resp.json())
+    except Exception as e:
+        print(f'Error adding item: {e}')
 
 def update_item():
     item_id = input('Enter item ID to update: ')
-    name = input('Enter new name (leave blank to skip): ')
+    price = input('Enter new price (leave blank to skip): ')
     quantity = input('Enter new quantity (leave blank to skip): ')
     data = {}
-    if name:
-        data['name'] = name
+    if price:
+        try:
+            data['price'] = float(price)
+        except ValueError:
+            print('Invalid price.')
+            return
     if quantity:
-        data['quantity'] = int(quantity)
-    resp = requests.put(f'{API_URL}/inventory/{item_id}', json=data)
-    print(resp.json())
+        try:
+            data['quantity'] = int(quantity)
+        except ValueError:
+            print('Invalid quantity.')
+            return
+    if not data:
+        print('No updates provided.')
+        return
+    try:
+        resp = requests.patch(f'{API_URL}/inventory/{item_id}', json=data)
+        if resp.status_code == 404:
+            print('Item not found.')
+        else:
+            resp.raise_for_status()
+            print('Updated item:', resp.json())
+    except Exception as e:
+        print(f'Error updating item: {e}')
 
 def delete_item():
     item_id = input('Enter item ID to delete: ')
-    resp = requests.delete(f'{API_URL}/inventory/{item_id}')
-    print(resp.json())
+    try:
+        resp = requests.delete(f'{API_URL}/inventory/{item_id}')
+        if resp.status_code == 404:
+            print('Item not found.')
+        else:
+            resp.raise_for_status()
+            print(resp.json())
+    except Exception as e:
+        print(f'Error deleting item: {e}')
 
 def fetch_external():
     barcode = input('Enter barcode (leave blank if unknown): ')
@@ -45,17 +97,24 @@ def fetch_external():
         params['barcode'] = barcode
     if name:
         params['name'] = name
-    resp = requests.get(f'{API_URL}/external/product', params=params)
-    print(resp.json())
+    try:
+        resp = requests.get(f'{API_URL}/external/product', params=params)
+        if resp.status_code == 404:
+            print('Product not found on OpenFoodFacts.')
+        else:
+            resp.raise_for_status()
+            print('Product details:', resp.json())
+    except Exception as e:
+        print(f'Error fetching from OpenFoodFacts: {e}')
 
 def main():
     actions = {
         '1': ('List inventory', list_inventory),
         '2': ('Get item', get_item),
         '3': ('Add item', add_item),
-        '4': ('Update item', update_item),
+        '4': ('Update price/stock', update_item),
         '5': ('Delete item', delete_item),
-        '6': ('Fetch product from OpenFoodFacts', fetch_external),
+        '6': ('Find item on OpenFoodFacts', fetch_external),
         'q': ('Quit', lambda: sys.exit(0)),
     }
     while True:
