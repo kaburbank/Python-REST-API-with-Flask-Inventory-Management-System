@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import sys
 import os
 import pytest
@@ -54,3 +55,13 @@ def test_external_product_not_found(client, monkeypatch):
     monkeypatch.setattr('requests.get', not_found_get)
     resp = client.get('/external/product?barcode=notfound')
     assert resp.status_code == 404
+
+def test_external_product_success_patch(client):
+    class MockResponse:
+        status_code = 200
+        def json(self):
+            return {"status": 1, "product": {"product_name": "Mocked"}}
+    with patch("requests.get", return_value=MockResponse()):
+        resp = client.get("/external/product?barcode=123")
+        assert resp.status_code == 200
+        assert b"Mocked" in resp.data

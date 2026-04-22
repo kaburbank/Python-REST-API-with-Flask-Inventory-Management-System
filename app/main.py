@@ -1,7 +1,13 @@
+
 from flask import Flask, request, jsonify
 import requests
 
 app = Flask(__name__)
+
+# Health check or welcome route
+@app.route("/")
+def root():
+    return jsonify({"message": "Inventory Management API is running."}), 200
 
 
 # Mock inventory array with OpenFoodFacts-like data
