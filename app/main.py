@@ -1,0 +1,77 @@
+from flask import Flask, request, jsonify
+import requests
+
+app = Flask(__name__)
+
+# In-memory inventory store (for demo purposes)
+inventory = {}
+
+@app.route('/inventory', methods=['GET'])
+def get_inventory():
+    return jsonify(list(inventory.values())), 200
+
+@app.route('/inventory/<item_id>', methods=['GET'])
+def get_item(item_id):
+    item = inventory.get(item_id)
+    if item:
+        return jsonify(item), 200
+    return jsonify({'error': 'Item not found'}), 404
+
+@app.route('/inventory', methods=['POST'])
+def add_item():
+    data = request.json
+    item_id = data.get('id')
+    if not item_id or item_id in inventory:
+        return jsonify({'error': 'Invalid or duplicate item id'}), 400
+    inventory[item_id] = data
+    return jsonify(data), 201
+
+@app.route('/inventory/<item_id>', methods=['PUT'])
+def update_item(item_id):
+    if item_id not in inventory:
+        return jsonify({'error': 'Item not found'}), 404
+    data = request.json
+    inventory[item_id].update(data)
+    return jsonify(inventory[item_id]), 200
+
+@app.route('/inventory/<item_id>', methods=['DELETE'])
+def delete_item(item_id):
+    if item_id in inventory:
+        del inventory[item_id]
+        return jsonify({'message': 'Item deleted'}), 200
+    return jsonify({'error': 'Item not found'}), 404
+
+
+# External API endpoint for OpenFoodFacts
+@app.route('/external/product', methods=['GET'])
+def fetch_product():
+    barcode = request.args.get('barcode')
+    name = request.args.get('name')
+    if barcode:
+        url = f'https://world.openfoodfacts.org/api/v0/product/{barcode}.json'
+        resp = requests.get(url)
+        if resp.status_code == 200:
+            data = resp.json()
+            if data.get('status') == 1:
+                return jsonify(data['product']), 200
+            else:
+                return jsonify({'error': 'Product not found'}), 404
+        else:
+            return jsonify({'error': 'External API error'}), 502
+    elif name:
+        url = f'https://world.openfoodfacts.org/cgi/search.pl?search_terms={name}&search_simple=1&action=process&json=1'
+        resp = requests.get(url)
+        if resp.status_code == 200:
+            data = resp.json()
+            products = data.get('products', [])
+            if products:
+                return jsonify(products[0]), 200
+            else:
+                return jsonify({'error': 'Product not found'}), 404
+        else:
+            return jsonify({'error': 'External API error'}), 502
+    else:
+        return jsonify({'error': 'Provide barcode or name'}), 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
