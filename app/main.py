@@ -55,12 +55,14 @@ def add_item():
     inventory[item_id] = data
     return jsonify(data), 201
 
-@app.route('/inventory/<item_id>', methods=['PUT'])
+@app.route('/inventory/<item_id>', methods=['PATCH'])
 def update_item(item_id):
     if item_id not in inventory:
         return jsonify({'error': 'Item not found'}), 404
     data = request.json
-    inventory[item_id].update(data)
+    # Only update provided fields (partial update)
+    for key, value in data.items():
+        inventory[item_id][key] = value
     return jsonify(inventory[item_id]), 200
 
 @app.route('/inventory/<item_id>', methods=['DELETE'])
