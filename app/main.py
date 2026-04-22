@@ -46,7 +46,7 @@ def get_item(item_id):
         return jsonify(item), 200
     return jsonify({'error': 'Item not found'}), 404
 
-@app.route('/inventory', methods=['POST'])
+
 def fetch_openfoodfacts_details(barcode=None, name=None):
     if barcode:
         url = f'https://world.openfoodfacts.org/api/v0/product/{barcode}.json'
