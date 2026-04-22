@@ -47,11 +47,39 @@ def get_item(item_id):
     return jsonify({'error': 'Item not found'}), 404
 
 @app.route('/inventory', methods=['POST'])
+def fetch_openfoodfacts_details(barcode=None, name=None):
+    if barcode:
+        url = f'https://world.openfoodfacts.org/api/v0/product/{barcode}.json'
+        resp = requests.get(url)
+        if resp.status_code == 200:
+            data = resp.json()
+            if data.get('status') == 1:
+                return data['product']
+    elif name:
+        url = f'https://world.openfoodfacts.org/cgi/search.pl?search_terms={name}&search_simple=1&action=process&json=1'
+        resp = requests.get(url)
+        if resp.status_code == 200:
+            data = resp.json()
+            products = data.get('products', [])
+            if products:
+                return products[0]
+    return None
+
+@app.route('/inventory', methods=['POST'])
 def add_item():
     data = request.json
     item_id = data.get('id')
     if not item_id or item_id in inventory:
         return jsonify({'error': 'Invalid or duplicate item id'}), 400
+    # Try to enhance with OpenFoodFacts data
+    barcode = data.get('barcode')
+    name = data.get('product_name') or data.get('name')
+    external_data = fetch_openfoodfacts_details(barcode=barcode, name=name)
+    if external_data:
+        # Merge external data into the item, but keep user-provided fields
+        merged = {**external_data, **data}
+        inventory[item_id] = merged
+        return jsonify(merged), 201
     inventory[item_id] = data
     return jsonify(data), 201
 
