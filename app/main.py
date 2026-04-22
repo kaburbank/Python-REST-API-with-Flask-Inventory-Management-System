@@ -3,8 +3,37 @@ import requests
 
 app = Flask(__name__)
 
+
+# Mock inventory array with OpenFoodFacts-like data
+mock_inventory = [
+    {
+        "id": "1001",
+        "product_name": "Organic Almond Milk",
+        "brands": "Silk",
+        "ingredients_text": "Filtered water, almonds, cane sugar, sea salt, locust bean gum, sunflower lecithin, gellan gum, natural flavor.",
+        "quantity": 25,
+        "barcode": "1234567890123"
+    },
+    {
+        "id": "1002",
+        "product_name": "Whole Wheat Bread",
+        "brands": "Nature's Own",
+        "ingredients_text": "Whole wheat flour, water, sugar, wheat gluten, yeast, soybean oil, salt, molasses, vinegar, cultured wheat flour.",
+        "quantity": 40,
+        "barcode": "2345678901234"
+    },
+    {
+        "id": "1003",
+        "product_name": "Greek Yogurt",
+        "brands": "Chobani",
+        "ingredients_text": "Cultured pasteurized nonfat milk, live and active cultures.",
+        "quantity": 15,
+        "barcode": "3456789012345"
+    }
+]
+
 # In-memory inventory store (for demo purposes)
-inventory = {}
+inventory = {item['id']: item for item in mock_inventory}
 
 @app.route('/inventory', methods=['GET'])
 def get_inventory():
