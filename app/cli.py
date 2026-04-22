@@ -15,8 +15,9 @@ def list_inventory():
     except Exception as e:
         print(f'Error fetching inventory: {e}')
 
-def get_item():
-    item_id = input('Enter item ID: ')
+def get_item(item_id=None):
+    if item_id is None:
+        item_id = input('Enter item ID: ')
     try:
         resp = requests.get(f'{API_URL}/inventory/{item_id}')
         if resp.status_code == 404:
@@ -27,12 +28,17 @@ def get_item():
     except Exception as e:
         print(f'Error fetching item: {e}')
 
-def add_item():
-    item_id = input('Enter new item ID: ')
-    name = input('Enter item name: ')
-    quantity = input('Enter quantity: ')
-    price = input('Enter price: ')
-    barcode = input('Enter barcode (optional): ')
+def add_item(item_id=None, name=None, quantity=None, price=None, barcode=None):
+    if item_id is None:
+        item_id = input('Enter new item ID: ')
+    if name is None:
+        name = input('Enter item name: ')
+    if quantity is None:
+        quantity = input('Enter quantity: ')
+    if price is None:
+        price = input('Enter price: ')
+    if barcode is None:
+        barcode = input('Enter barcode (optional): ')
     try:
         data = {'id': item_id, 'product_name': name, 'quantity': int(quantity) if quantity else 0}
         if price:
@@ -47,10 +53,13 @@ def add_item():
     except Exception as e:
         print(f'Error adding item: {e}')
 
-def update_item():
-    item_id = input('Enter item ID to update: ')
-    price = input('Enter new price (leave blank to skip): ')
-    quantity = input('Enter new quantity (leave blank to skip): ')
+def update_item(item_id=None, price=None, quantity=None):
+    if item_id is None:
+        item_id = input('Enter item ID to update: ')
+    if price is None:
+        price = input('Enter new price (leave blank to skip): ')
+    if quantity is None:
+        quantity = input('Enter new quantity (leave blank to skip): ')
     data = {}
     if price:
         try:
@@ -77,8 +86,9 @@ def update_item():
     except Exception as e:
         print(f'Error updating item: {e}')
 
-def delete_item():
-    item_id = input('Enter item ID to delete: ')
+def delete_item(item_id=None):
+    if item_id is None:
+        item_id = input('Enter item ID to delete: ')
     try:
         resp = requests.delete(f'{API_URL}/inventory/{item_id}')
         if resp.status_code == 404:
@@ -89,9 +99,11 @@ def delete_item():
     except Exception as e:
         print(f'Error deleting item: {e}')
 
-def fetch_external():
-    barcode = input('Enter barcode (leave blank if unknown): ')
-    name = input('Enter product name (leave blank if unknown): ')
+def fetch_external(barcode=None, name=None):
+    if barcode is None:
+        barcode = input('Enter barcode (leave blank if unknown): ')
+    if name is None:
+        name = input('Enter product name (leave blank if unknown): ')
     params = {}
     if barcode:
         params['barcode'] = barcode
