@@ -1,3 +1,13 @@
+from unittest.mock import patch
+def test_openfoodfacts_success_patch(client):
+    class MockResponse:
+        status_code = 200
+        def json(self):
+            return {"status": 1, "product": {"product_name": "Patched"}}
+    with patch("requests.get", return_value=MockResponse()):
+        resp = client.get("/external/product?barcode=456")
+        assert resp.status_code == 200
+        assert b"Patched" in resp.data
 import pytest
 import sys
 import os
