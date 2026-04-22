@@ -96,7 +96,3 @@ Run all tests and check coverage:
 - External API calls are isolated for easy mocking and testing.
 
 ---
-
-## License
-MIT
-# Python-REST-API-with-Flask-Inventory-Management-System
